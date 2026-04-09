@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPY MASTER | ULTIMATE STUDIO</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+
+/* هذا الكود يخلي أي شيء في الخلفية ضبابي */
+#bg-canvas, .bg-spy-center {
+    filter: blur(12px); /* غير الرقم 12 إذا تبي ضباب أكثر أو أقل */
+    opacity: 0.4;       /* عشان تظل الخلفية هادية وما تشتت العازف */
+}
+
+        :root { --p: #9d4edd; --bg: #000; }
+        * { box-sizing: border-box; }
+        body, html { margin: 0; padding: 0; background: var(--bg); color: white; font-family: 'Tajawal', sans-serif; height: 100vh; overflow: hidden; touch-action: manipulation; }
+
+        /* شاشة الدخول */
+        #intro-screen { position: fixed; inset: 0; background: #000; z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: 1s; }
+        .intro-logo { font-family: 'Orbitron'; font-size: clamp(2rem, 10vw, 4rem); text-shadow: 0 0 20px var(--p); }
+        .start-btn { background: transparent; border: 2px solid var(--p); color: var(--p); padding: 15px 40px; cursor: pointer; border-radius: 50px; font-family: 'Orbitron'; margin-top: 20px; font-weight: bold; transition: 0.4s; }
+        .start-btn:hover { background: var(--p); color: #fff; box-shadow: 0 0 30px var(--p); }
+
+        /* شعار الخلفية (SPY) في المنتصف */
+        .bg-spy-center {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            font-family: 'Orbitron'; font-size: clamp(15vw, 30vw, 40vw);
+            color: rgba(157, 78, 221, 0.12); /* توضيح اللون أكثر */
+            text-shadow: 0 0 40px rgba(157, 78, 221, 0.2);
+            letter-spacing: 2vw; z-index: 2; pointer-events: none; white-space: nowrap;
+        }
+
+        #bg-canvas { position: fixed; inset: 0; z-index: 1; opacity: 0.5; }
+
+        .main-container { position: relative; z-index: 10; display: flex; flex-direction: column; height: 100vh; width: 100%; }
+        .project-title { text-align: center; padding: 20px 0 10px; font-family: 'Orbitron'; font-size: clamp(1.2rem, 5vw, 2.5rem); text-shadow: 0 0 15px var(--p); letter-spacing: 5px; }
+
+        /* لوحة التحكم المتجاوبة */
+        .control-panel {
+            background: rgba(10, 10, 10, 0.85); border: 1px solid #222; padding: 15px; border-radius: 20px;
+            display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; width: 95%; max-width: 1100px; margin: 0 auto; backdrop-filter: blur(15px);
+        }
+        .group { display: flex; flex-direction: column; gap: 5px; align-items: center; }
+        .group label { font-size: 0.65rem; color: #777; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; }
+        input[type="text"] { background: #000; border: 1px solid var(--p); color: var(--p); padding: 8px; border-radius: 5px; font-family: 'Orbitron'; text-align: center; width: 180px; outline: none; }
+        select { background: #000; color: white; border: 1px solid #333; padding: 8px; border-radius: 5px; min-width: 150px; cursor: pointer; }
+
+        /* البيانو المتجاوب */
+        .piano-wrapper { flex: 1; display: flex; align-items: center; justify-content: center; overflow-x: auto; padding: 20px; }
+        .piano-body { background: linear-gradient(145deg, #111, #000); padding: clamp(10px, 3vw, 30px); border-radius: 25px; box-shadow: 0 40px 80px #000; display: inline-flex; gap: 2px; border: 2px solid #1a1a1a; min-width: min-content; }
+        
+        .key { width: clamp(30px, 4vw, 50px); height: clamp(180px, 40vh, 280px); background: white; border-radius: 0 0 8px 8px; cursor: pointer; position: relative; transition: 0.1s; flex-shrink: 0; }
+        .key.black { width: clamp(18px, 2.5vw, 32px); height: clamp(110px, 25vh, 175px); background: #111; margin-left: calc(clamp(18px, 2.5vw, 32px) / -2); margin-right: calc(clamp(18px, 2.5vw, 32px) / -2); z-index: 5; border-radius: 0 0 4px 4px; border: 1px solid #222; }
+        .key.active { transform: translateY(10px); background: #f0f0f0; box-shadow: 0 0 40px var(--p); }
+        .key b { position: absolute; bottom: 15px; width: 100%; text-align: center; color: #999; font-family: 'Orbitron'; font-size: 0.7rem; pointer-events: none; }
+
+        @media (max-width: 768px) {
+            .bg-spy-center { font-size: 40vw; opacity: 0.08; }
+            .control-panel { flex-direction: column; gap: 15px; }
+            .piano-wrapper { align-items: flex-end; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="intro-screen">
+        <div class="intro-logo">SPY MASTER</div>
+        <button class="start-btn" onclick="startApp()">LAUNCH EXPERIENCE</button>
+    </div>
+
+    <canvas id="bg-canvas"></canvas>
+    <div class="bg-spy-center">SPY</div>
+
+    <div class="main-container">
+        <div class="project-title">SPY MASTER STUDIO</div>
+
+        <div class="control-panel">
+            <div class="group">
+                <label>Key Mapping</label>
+                <input type="text" id="keyInput" value="" maxlength="24">
+            </div>
+            <div class="group">
+                <label>Sound Profile</label>
+                <select id="soundType">
+                    <option value="sine">Luxury Piano</option>
+                    <option value="triangle">Cinematic Rhodes</option>
+                    <option value="sawtooth">Deep Organ</option>
+                    <option value="square">80s Synth Pad</option>
+                    <option value="strings">Orchestra Strings</option>
+                </select>
+            </div>
+            <div class="group">
+                <label>Reverb Tail</label>
+                <input type="range" id="rev" min="1" max="10" step="0.5" value="4.5">
+            </div>
+            <div class="group">
+                <label>Volume</label>
+                <input type="range" id="vol" min="0" max="1" step="0.1" value="0.7">
+            </div>
+        </div>
+
+        <div class="piano-wrapper">
+            <div id="piano-body" class="piano-body"></div>
+        </div>
+    </div>
+
+    <script>
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const FREQS = [261.63, 277.18, 293.66, 311.13, 329.63, 349.23, 369.99, 392.00, 415.30, 440.00, 466.16, 493.88, 523.25, 554.37, 587.33, 622.25, 659.25, 698.46, 739.99, 783.99, 830.61, 880.00, 932.33, 987.77];
+        const BLACK_INDEX = [0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0];
+        let activeNotes = {};
+
+        function startApp() {
+            audioCtx.resume();
+            document.getElementById('intro-screen').style.opacity = '0';
+            setTimeout(() => document.getElementById('intro-screen').style.display='none', 1000);
+        }
+
+        function play(freq, idx) {
+            if (activeNotes[idx]) return;
+            const type = document.getElementById('soundType').value;
+            const vol = parseFloat(document.getElementById('vol').value);
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+
+            if (type === 'strings') {
+                osc.type = 'triangle';
+                gain.gain.setTargetAtTime(vol, audioCtx.currentTime, 0.1); 
+            } else {
+                osc.type = type;
+                gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+            }
+
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start();
+            activeNotes[idx] = { osc, gain };
+            const k = document.querySelectorAll('.key')[idx];
+            if(k) k.classList.add('active');
+        }
+
+        function stop(idx) {
+            if (activeNotes[idx]) {
+                const { osc, gain } = activeNotes[idx];
+                const tail = parseFloat(document.getElementById('rev').value);
+                const now = audioCtx.currentTime;
+                gain.gain.cancelScheduledValues(now);
+                gain.gain.setValueAtTime(gain.gain.value, now);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + tail);
+                osc.stop(now + tail + 0.1);
+                delete activeNotes[idx];
+            }
+            const k = document.querySelectorAll('.key')[idx];
+            if(k) k.classList.remove('active');
+        }
+
+        function initPiano() {
+            const container = document.getElementById('piano-body');
+            container.innerHTML = '';
+            for(let i=0; i < 24; i++) {
+                const k = document.createElement('div');
+                k.className = `key ${BLACK_INDEX[i] ? 'black' : ''}`;
+                k.innerHTML = `<b></b>`;
+                
+                // دعم الماوس واللمس
+                k.onmousedown = (e) => { e.preventDefault(); play(FREQS[i], i); };
+                k.onmouseup = () => stop(i);
+                k.onmouseleave = () => stop(i);
+                k.ontouchstart = (e) => { e.preventDefault(); play(FREQS[i], i); };
+                k.ontouchend = () => stop(i);
+                
+                container.appendChild(k);
+            }
+            updateLabels();
+        }
+
+        function updateLabels() {
+            const map = document.getElementById('keyInput').value.toUpperCase();
+            const keys = document.querySelectorAll('.key');
+            keys.forEach((k, i) => {
+                const b = k.querySelector('b');
+                if(i < map.length) { b.innerText = map[i]; k.dataset.char = map[i]; }
+                else { b.innerText = ''; k.dataset.char = ''; }
+            });
+        }
+
+        window.onkeydown = (e) => {
+            if (e.repeat) return;
+            const char = e.key.toUpperCase();
+            const keys = document.querySelectorAll('.key');
+            keys.forEach((k, idx) => {
+                if(k.dataset.char === char) play(FREQS[idx], idx);
+            });
+        };
+        window.onkeyup = (e) => {
+            const char = e.key.toUpperCase();
+            const keys = document.querySelectorAll('.key');
+            keys.forEach((k, idx) => {
+                if(k.dataset.char === char) stop(idx);
+            });
+        };
+
+        const canvas = document.getElementById('bg-canvas'), ctx = canvas.getContext('2d');
+        let stars = [];
+        function initStars() {
+            canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+            stars = Array(80).fill().map(() => ({x: Math.random()*canvas.width, y: Math.random()*canvas.height, r: Math.random()*1.5, v: Math.random()*0.2}));
+        }
+        function animate() {
+            ctx.clearRect(0,0,canvas.width, canvas.height); ctx.fillStyle = "rgba(157, 78, 221, 0.4)";
+            stars.forEach(s => { ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI*2); ctx.fill(); s.y += s.v; if(s.y > canvas.height) s.y = 0; });
+            requestAnimationFrame(animate);
+        }
+
+        document.getElementById('keyInput').oninput = updateLabels;
+        window.onload = () => { initPiano(); initStars(); animate(); };
+        window.onresize = () => { initStars(); };
+    </script>
+</body>
+</html>
